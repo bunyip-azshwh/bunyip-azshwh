@@ -22,7 +22,7 @@ jobs:
 
       - name: Refresh SVG stats
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GH_PAT || secrets.GITHUB_TOKEN }}
           GH_USERNAME: bunyip-azshwh
         run: python3 update_stats.py
 
