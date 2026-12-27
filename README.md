@@ -1,19 +1,11 @@
 <div align="center">
-  <img alt="bunyip" src="./assets/poster.svg" width="100%">
+  <img alt="SKETCHBOOK_01 — bunyip" src="./assets/sketch_01_hero.jpg" width="100%">
 </div>
 
-<br>
+<div align="center">
+  <img alt="SKETCHBOOK_01 PG.02 — Field Index & Contact" src="./assets/sketch_02_index.jpg" width="100%">
+</div>
 
-Quiet workspace for small tools, experiments, and notes.
-
-### Index
-
-| Area | Details |
-| :--- | :--- |
-| **Projects** | Currently in progress — repos will be pinned here as they ship. |
-| **Notes** | Drafts, snippets, and technical references. |
-| **Contact** | Telegram — [@azshwh](https://t.me/azshwh) |
-
-<br>
-
-<sub>© 2026 bunyip</sub>
+<p align="center">
+  <sub><a href="https://t.me/azshwh">telegram @azshwh</a> · hà nội, việt nam · utc+07:00</sub>
+</p>
