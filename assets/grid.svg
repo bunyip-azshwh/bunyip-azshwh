@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="288" viewBox="0 0 900 288" fill="none" role="img" aria-label="Index Grid — bunyip-azshwh">
+  <rect width="900" height="288" rx="10" fill="#0A0C0B"/>
+
+  <line x1="364" y1="26" x2="396" y2="26" stroke="#F2C100" stroke-width="1.5"/>
+  <text x="450" y="30" text-anchor="middle" font-family="ui-sans-serif, -apple-system, 'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="800" fill="#F2C100" letter-spacing="3.2">INDEX</text>
+  <line x1="504" y1="26" x2="536" y2="26" stroke="#F2C100" stroke-width="1.5"/>
+
+  <g transform="translate(24 52)">
+    <rect width="204" height="104" rx="4" fill="#132625" stroke="#28302E" stroke-width="1"/>
+    <rect x="0" y="4" width="4" height="96" rx="1" fill="#F2C100"/>
+    <text x="16" y="24" font-family="ui-monospace, 'Cascadia Code', Consolas, monospace" font-size="10" font-weight="800" fill="#F2C100" letter-spacing="1.4">01 // NAME</text>
+    <text x="16" y="62" font-family="ui-sans-serif, -apple-system, 'Segoe UI', system-ui, sans-serif" font-size="25" font-weight="900" fill="#FFFFFF" letter-spacing="-0.4">bunyip</text>
+    <text x="16" y="86" font-family="ui-monospace, 'Cascadia Code', Consolas, monospace" font-size="11" fill="#9CB3AF">handle · @bunyip-azshwh</text>
+    <rect x="184" y="14" width="8" height="8" fill="#F2C100" opacity="0.85"/>
+  </g>
+  <g transform="translate(240 52)">
+    <rect width="204" height="104" rx="4" fill="#171A19" stroke="#28302E" stroke-width="1"/>
+    <rect x="0" y="4" width="4" height="96" rx="1" fill="#F2C100"/>
+    <text x="16" y="24" font-family="ui-monospace, 'Cascadia Code', Consolas, monospace" font-size="10" font-weight="800" fill="#F2C100" letter-spacing="1.4">02 // FOCUS</text>
+    <text x="16" y="62" font-family="ui-sans-serif, -apple-system, 'Segoe UI', system-ui, sans-serif" font-size="25" font-weight="900" fill="#FFFFFF" letter-spacing="-0.4">Small tools</text>
+    <text x="16" y="86" font-family="ui-monospace, 'Cascadia Code', Consolas, monospace" font-size="11" fill="#9AA49F">practical &amp; lightweight</text>
+    <rect x="184" y="14" width="8" height="8" fill="#F2C100" opacity="0.85"/>
+  </g>
+  <g transform="translate(456 52)">
+    <rect width="204" height="104" rx="4" fill="#F2C100" stroke="#E0B200" stroke-width="1"/>
+    <rect x="0" y="4" width="4" height="96" rx="1" fill="#0A0C0B"/>
+    <text x="16" y="24" font-family="ui-monospace, 'Cascadia Code', Consolas, monospace" font-size="10" font-weight="800" fill="#0A0C0B" letter-spacing="1.4">03 // ETHOS</text>
+    <text x="16" y="62" font-family="ui-sans-serif, -apple-system, 'Segoe UI', system-ui, sans-serif" font-size="25" font-weight="900" fill="#0A0C0B" letter-spacing="-0.4">Simple</text>
+    <text x="16" y="86" font-family="ui-monospace, 'Cascadia Code', Consolas, monospace" font-size="11" fill="#3B2F00">less noise, more craft</text>
+    <rect x="184" y="14" width="8" height="8" fill="#0A0C0B" opacity="0.85"/>
+  </g>
+  <g transform="translate(672 52)">
+    <rect width="204" height="104" rx="4" fill="#202421" stroke="#28302E" stroke-width="1"/>
+    <rect x="0" y="4" width="4" height="96" rx="1" fill="#F2C100"/>
+    <text x="16" y="24" font-family="ui-monospace, 'Cascadia Code', Consolas, monospace" font-size="10" font-weight="800" fill="#F2C100" letter-spacing="1.4">04 // OPENED</text>
+    <text x="16" y="62" font-family="ui-sans-serif, -apple-system, 'Segoe UI', system-ui, sans-serif" font-size="25" font-weight="900" fill="#FFFFFF" letter-spacing="-0.4">2026.12</text>
+    <text x="16" y="86" font-family="ui-monospace, 'Cascadia Code', Consolas, monospace" font-size="11" fill="#9AA49F">first page</text>
+    <rect x="184" y="14" width="8" height="8" fill="#F2C100" opacity="0.85"/>
+  </g>
+  <g transform="translate(24 168)">
+    <rect width="204" height="104" rx="4" fill="#171A19" stroke="#28302E" stroke-width="1"/>
+    <rect x="0" y="4" width="4" height="96" rx="1" fill="#F2C100"/>
+    <text x="16" y="24" font-family="ui-monospace, 'Cascadia Code', Consolas, monospace" font-size="10" font-weight="800" fill="#F2C100" letter-spacing="1.4">05 // STACK</text>
+    <text x="16" y="62" font-family="ui-sans-serif, -apple-system, 'Segoe UI', system-ui, sans-serif" font-size="25" font-weight="900" fill="#F2C100" letter-spacing="-0.4">TBD</text>
+    <text x="16" y="86" font-family="ui-monospace, 'Cascadia Code', Consolas, monospace" font-size="11" fill="#9AA49F">still sorting the shelf</text>
+    <rect x="184" y="14" width="8" height="8" fill="#F2C100" opacity="0.85"/>
+  </g>
+  <g transform="translate(240 168)">
+    <rect width="204" height="104" rx="4" fill="#2A2208" stroke="#28302E" stroke-width="1"/>
+    <rect x="0" y="4" width="4" height="96" rx="1" fill="#F2C100"/>
+    <text x="16" y="24" font-family="ui-monospace, 'Cascadia Code', Consolas, monospace" font-size="10" font-weight="800" fill="#F2C100" letter-spacing="1.4">06 // REPOS</text>
+    <text x="16" y="62" font-family="ui-sans-serif, -apple-system, 'Segoe UI', system-ui, sans-serif" font-size="25" font-weight="900" fill="#FFFFFF" letter-spacing="-0.4">Empty</text>
+    <text x="16" y="86" font-family="ui-monospace, 'Cascadia Code', Consolas, monospace" font-size="11" fill="#C9B97E">for now</text>
+    <rect x="184" y="14" width="8" height="8" fill="#F2C100" opacity="0.85"/>
+  </g>
+  <g transform="translate(456 168)">
+    <rect width="204" height="104" rx="4" fill="#132625" stroke="#28302E" stroke-width="1"/>
+    <rect x="0" y="4" width="4" height="96" rx="1" fill="#F2C100"/>
+    <text x="16" y="24" font-family="ui-monospace, 'Cascadia Code', Consolas, monospace" font-size="10" font-weight="800" fill="#F2C100" letter-spacing="1.4">07 // NOTES</text>
+    <text x="16" y="62" font-family="ui-sans-serif, -apple-system, 'Segoe UI', system-ui, sans-serif" font-size="25" font-weight="900" fill="#FFFFFF" letter-spacing="-0.4">Drafts</text>
+    <text x="16" y="86" font-family="ui-monospace, 'Cascadia Code', Consolas, monospace" font-size="11" fill="#9CB3AF">scratchpads &amp; ideas</text>
+    <rect x="184" y="14" width="8" height="8" fill="#F2C100" opacity="0.85"/>
+  </g>
+  <g transform="translate(672 168)">
+    <rect width="204" height="104" rx="4" fill="#111413" stroke="#28302E" stroke-width="1"/>
+    <rect x="0" y="4" width="4" height="96" rx="1" fill="#F2C100"/>
+    <text x="16" y="24" font-family="ui-monospace, 'Cascadia Code', Consolas, monospace" font-size="10" font-weight="800" fill="#F2C100" letter-spacing="1.4">08 // LOCAL</text>
+    <text x="16" y="62" font-family="ui-sans-serif, -apple-system, 'Segoe UI', system-ui, sans-serif" font-size="25" font-weight="900" fill="#FFFFFF" letter-spacing="-0.4">UTC+07</text>
+    <text x="16" y="86" font-family="ui-monospace, 'Cascadia Code', Consolas, monospace" font-size="11" fill="#9AA49F">coffee optional</text>
+    <rect x="184" y="14" width="8" height="8" fill="#F2C100" opacity="0.85"/>
+  </g>
+</svg>
