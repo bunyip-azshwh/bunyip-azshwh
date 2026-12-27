@@ -1,30 +1,19 @@
 <div align="center">
-
-<img alt="bunyip — @bunyip-azshwh" src="./assets/poster.svg" width="100%">
-
-<br/>
-
-<img alt="No.01 Notebook · @bunyip-azshwh · Status Quiet · UTC+07:00" src="./assets/badges.svg" width="100%">
-
-<br/>
-
-<img alt="Less noise — Work in progress" src="./assets/divider.svg" width="100%">
-
-<br/>
-
-<img alt="Index — bunyip-azshwh" src="./assets/grid.svg" width="100%">
-
+  <img alt="bunyip" src="./assets/poster.svg" width="100%">
 </div>
 
----
+<br>
 
-```text
-// notes
-making small things, breaking them, fixing them again.
-```
+Quiet workspace for small tools, experiments, and notes.
 
-<div align="center">
+### Index
 
-<img alt="End of page" src="./assets/footer.svg" width="100%">
+| Area | Details |
+| :--- | :--- |
+| **Projects** | Currently in progress — repos will be pinned here as they ship. |
+| **Notes** | Drafts, snippets, and technical references. |
+| **Contact** | Telegram — [@azshwh](https://t.me/azshwh) |
 
-</div>
+<br>
+
+<sub>© 2026 bunyip</sub>
