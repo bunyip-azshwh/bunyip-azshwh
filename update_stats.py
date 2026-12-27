@@ -38,6 +38,9 @@ def count_repo_commits(full_name: str, author: str) -> int:
     except urllib.error.HTTPError as exc:
         if exc.code in (404, 409):  # empty repo or inaccessible
             return 0
+        if exc.code == 403:
+            print(f"Warning: skipped commits for {full_name} (HTTP 403)")
+            return 0
         raise
     link = hdrs.get("link", "")
     m = re.search(r'[?&]page=(\d+)>;\s*rel="last"', link)
@@ -46,32 +49,71 @@ def count_repo_commits(full_name: str, author: str) -> int:
     return len(data) if isinstance(data, list) else 0
 
 
-def fetch_stats() -> dict[str, object]:
-    user, _ = api_get(f"https://api.github.com/users/{USERNAME}")
-    public_repos = int(user["public_repos"])
-    followers = int(user["followers"])
-    following = int(user["following"])
-    created_str = user["created_at"][:10]
-    created_date = dt.date.fromisoformat(created_str)
-
-    # Fetch all public owned repos (paginated) for star + commit totals
-    stars = 0
-    commits = 0
+def fetch_owned_repos(use_private: bool) -> list[dict[str, object]]:
+    endpoint = (
+        "https://api.github.com/user/repos?affiliation=owner&visibility=all&per_page=100"
+        if use_private
+        else f"https://api.github.com/users/{USERNAME}/repos?type=owner&per_page=100"
+    )
+    all_repos: list[dict[str, object]] = []
     page = 1
     while True:
-        repos, _ = api_get(
-            f"https://api.github.com/users/{USERNAME}/repos?type=owner&per_page=100&page={page}"
-        )
-        if not repos:
+        repos, _ = api_get(f"{endpoint}&page={page}")
+        if not isinstance(repos, list) or not repos:
             break
-        for repo in repos:
-            if repo.get("fork"):
-                continue
-            stars += int(repo.get("stargazers_count", 0))
-            commits += count_repo_commits(repo["full_name"], USERNAME)
+        all_repos.extend(repos)
         if len(repos) < 100:
             break
         page += 1
+    return all_repos
+
+
+def fetch_stats() -> dict[str, object]:
+    use_private = False
+    user: dict[str, object] | None = None
+    if TOKEN:
+        try:
+            me, _ = api_get("https://api.github.com/user")
+            if isinstance(me, dict) and str(me.get("login", "")).lower() == USERNAME.lower():
+                user = me
+                use_private = True
+        except urllib.error.HTTPError as exc:
+            if exc.code not in (401, 403):
+                raise
+
+    if user is None:
+        raw_user, _ = api_get(f"https://api.github.com/users/{USERNAME}")
+        user = raw_user if isinstance(raw_user, dict) else {}
+
+    followers = int(user["followers"])
+    following = int(user["following"])
+    created_str = str(user["created_at"])[:10]
+    created_date = dt.date.fromisoformat(created_str)
+
+    # Try private+public repo list when a user PAT is active; fall back cleanly to public-only
+    repos_list: list[dict[str, object]]
+    if use_private:
+        try:
+            repos_list = fetch_owned_repos(use_private=True)
+        except urllib.error.HTTPError as exc:
+            if exc.code not in (401, 403):
+                raise
+            print(f"Warning: /user/repos returned HTTP {exc.code}; falling back to public-only")
+            use_private = False
+            repos_list = fetch_owned_repos(use_private=False)
+    else:
+        repos_list = fetch_owned_repos(use_private=False)
+
+    private_repos = sum(1 for repo in repos_list if repo.get("private"))
+    total_repos = len(repos_list) if use_private else int(user["public_repos"])
+
+    stars = 0
+    commits = 0
+    for repo in repos_list:
+        if repo.get("fork"):
+            continue
+        stars += int(repo.get("stargazers_count", 0))
+        commits += count_repo_commits(str(repo["full_name"]), USERNAME)
 
     # Compute uptime in UTC+07:00 so it matches the Hanoi profile timezone
     tz_hn = dt.timezone(dt.timedelta(hours=7))
@@ -79,7 +121,9 @@ def fetch_stats() -> dict[str, object]:
     days = max(1, (today_hn - created_date).days + 1)
 
     return {
-        "repos": public_repos,
+        "mode": "private+public" if use_private else "public-only",
+        "repos": total_repos,
+        "private_repos": private_repos,
         "stars": stars,
         "followers": followers,
         "following": following,
