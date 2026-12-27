@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="68" viewBox="0 0 900 68" fill="none" role="img" aria-label="End of page">
+  <defs>
+    <clipPath id="footerClip">
+      <rect x="0" y="0" width="900" height="68" rx="8"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#footerClip)">
+    <rect width="900" height="68" fill="#0A0C0B"/>
+    <rect x="0" y="0" width="900" height="4" fill="#F2C100"/>
+    <text x="32" y="40" font-family="ui-monospace, Consolas, monospace" font-size="10" font-weight="700" fill="#9AA49F" letter-spacing="1.8">NO.01 // @BUNYIP-AZSHWH</text>
+    <text x="450" y="40" text-anchor="middle" font-family="ui-sans-serif, -apple-system, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="900" fill="#F2C100" letter-spacing="3.4">— END OF PAGE —</text>
+    <text x="868" y="40" text-anchor="end" font-family="ui-monospace, Consolas, monospace" font-size="10" font-weight="700" fill="#9AA49F" letter-spacing="1.8">2026</text>
+  </g>
+</svg>
