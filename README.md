@@ -4,12 +4,9 @@
 
 <br/>
 
-<p>
-  <img alt="No.01" src="https://img.shields.io/badge/No.01-NOTEBOOK-F2C100?style=for-the-badge&labelColor=0A0C0B"/>
-  <img alt="Handle" src="https://img.shields.io/badge/%40bunyip--azshwh-0A0C0B?style=for-the-badge&logo=github&logoColor=F2C100"/>
-  <img alt="Status" src="https://img.shields.io/badge/STATUS-QUIET-F2C100?style=for-the-badge&labelColor=132625"/>
-  <img alt="Timezone" src="https://img.shields.io/badge/UTC%2B07%3A00-FFFFFF?style=for-the-badge&labelColor=0A0C0B"/>
-</p>
+<img alt="No.01 Notebook · @bunyip-azshwh · Status Quiet · UTC+07:00" src="./assets/badges.svg" width="100%">
+
+<br/>
 
 <img alt="Less noise — Work in progress" src="./assets/divider.svg" width="100%">
 
