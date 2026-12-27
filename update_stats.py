@@ -1,0 +1,182 @@
+# update_stats.py — auto-update Neofetch stats in dark_mode.svg and light_mode.svg (stdlib only)
+from __future__ import annotations
+
+import datetime as dt
+import html
+import json
+import os
+import re
+import urllib.error
+import urllib.request
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+USERNAME = os.environ.get("GH_USERNAME", "bunyip-azshwh")
+TOKEN = os.environ.get("GITHUB_TOKEN", "")
+WIDTH_CHARS = 62
+SVG_FILES = ("dark_mode.svg", "light_mode.svg")
+
+
+def api_get(url: str) -> tuple[object, dict[str, str]]:
+    headers = {
+        "User-Agent": f"{USERNAME}-profile-stats",
+        "Accept": "application/vnd.github+json",
+    }
+    if TOKEN:
+        headers["Authorization"] = f"Bearer {TOKEN}"
+    req = urllib.request.Request(url, headers=headers)
+    with urllib.request.urlopen(req, timeout=20) as resp:
+        data = json.loads(resp.read().decode("utf-8"))
+        hdrs = {k.lower(): v for k, v in resp.headers.items()}
+        return data, hdrs
+
+
+def count_repo_commits(full_name: str, author: str) -> int:
+    url = f"https://api.github.com/repos/{full_name}/commits?author={author}&per_page=1"
+    try:
+        data, hdrs = api_get(url)
+    except urllib.error.HTTPError as exc:
+        if exc.code in (404, 409):  # empty repo or inaccessible
+            return 0
+        raise
+    link = hdrs.get("link", "")
+    m = re.search(r'[?&]page=(\d+)>;\s*rel="last"', link)
+    if m:
+        return int(m.group(1))
+    return len(data) if isinstance(data, list) else 0
+
+
+def fetch_stats() -> dict[str, object]:
+    user, _ = api_get(f"https://api.github.com/users/{USERNAME}")
+    public_repos = int(user["public_repos"])
+    followers = int(user["followers"])
+    following = int(user["following"])
+    created_str = user["created_at"][:10]
+    created_date = dt.date.fromisoformat(created_str)
+
+    # Fetch all public owned repos (paginated) for star + commit totals
+    stars = 0
+    commits = 0
+    page = 1
+    while True:
+        repos, _ = api_get(
+            f"https://api.github.com/users/{USERNAME}/repos?type=owner&per_page=100&page={page}"
+        )
+        if not repos:
+            break
+        for repo in repos:
+            if repo.get("fork"):
+                continue
+            stars += int(repo.get("stargazers_count", 0))
+            commits += count_repo_commits(repo["full_name"], USERNAME)
+        if len(repos) < 100:
+            break
+        page += 1
+
+    # Compute uptime in UTC+07:00 so it matches the Hanoi profile timezone
+    tz_hn = dt.timezone(dt.timedelta(hours=7))
+    today_hn = dt.datetime.now(tz_hn).date()
+    days = max(1, (today_hn - created_date).days + 1)
+
+    return {
+        "repos": public_repos,
+        "stars": stars,
+        "followers": followers,
+        "following": following,
+        "commits": commits,
+        "created": created_str,
+        "days": days,
+        "year": today_hn.year,
+    }
+
+
+def fmt_num(n: int) -> str:
+    return f"{n:,}"
+
+
+def build_lines(stats: dict[str, object]) -> dict[str, str]:
+    repos_s = fmt_num(int(stats["repos"]))
+    stars_s = fmt_num(int(stats["stars"]))
+    foll_s = fmt_num(int(stats["followers"]))
+    fing_s = fmt_num(int(stats["following"]))
+    commits_s = fmt_num(int(stats["commits"]))
+    days_n = int(stats["days"])
+    day_label = f"day {days_n:02d}" if days_n < 100 else f"{days_n:,} days"
+    uptime_val = f"{day_label} (joined {stats['created']})"
+    year_s = str(stats["year"])
+
+    # y=270: Uptime
+    key_u = "Uptime"
+    dots_u = "." * max(2, WIDTH_CHARS - (2 + len(key_u) + 1 + 2 + len(uptime_val)))
+    line_270 = (
+        f'<tspan x="414" y="270"><tspan class="cc">. </tspan>'
+        f'<tspan class="key">{key_u}</tspan>:'
+        f'<tspan class="cc"> {dots_u} </tspan>'
+        f'<tspan class="value">{html.escape(uptime_val)}</tspan></tspan>'
+    )
+
+    # Lock middle pipe `|` at exact column 29 across all 3 rows and flush right margin at 62
+    pipe_col = 29
+
+    def two_col(y: int, lk: str, lv: str, rk: str, rv_plain: str, rv_svg: str) -> str:
+        left_prefix = f". {lk}: "
+        left_dots = "." * max(2, pipe_col - (len(left_prefix) + 1 + len(lv) + 1))
+        left_len = len(left_prefix) + len(left_dots) + 1 + len(lv)
+        right_prefix = f" | {rk}: "
+        right_dots = "." * max(2, WIDTH_CHARS - (left_len + len(right_prefix) + 1 + len(rv_plain)))
+        return (
+            f'<tspan x="414" y="{y}"><tspan class="cc">. </tspan>'
+            f'<tspan class="key">{lk}</tspan>:<tspan class="cc"> {left_dots} </tspan>'
+            f'<tspan class="value">{html.escape(lv)}</tspan> | '
+            f'<tspan class="key">{rk}</tspan>:<tspan class="cc"> {right_dots} </tspan>'
+            f'{rv_svg}</tspan>'
+        )
+
+    line_470 = two_col(470, "Repos", repos_s, "Stars", stars_s, f'<tspan class="value">{html.escape(stars_s)}</tspan>')
+    line_490 = two_col(490, "Commits", commits_s, "Followers", foll_s, f'<tspan class="value">{html.escape(foll_s)}</tspan>')
+    status_plain = f"online ({year_s})"
+    status_svg = f'<tspan class="addColor">online</tspan> (<tspan class="key">{year_s}</tspan>)'
+    line_510 = two_col(510, "Following", fing_s, "Status", status_plain, status_svg)
+
+    return {
+        "270": line_270,
+        "470": line_470,
+        "490": line_490,
+        "510": line_510,
+    }
+
+
+def update_svg(path: Path, lines: dict[str, str]) -> bool:
+    orig = path.read_text(encoding="utf-8")
+    updated = orig
+    for y, new_line in lines.items():
+        pattern = re.compile(rf'^<tspan x="414" y="{y}">.*?</tspan>$', re.M)
+        if not pattern.search(updated):
+            raise RuntimeError(f"Row y={y} not found in {path.name}")
+        updated = pattern.sub(lambda _m, rep=new_line: rep, updated, count=1)
+
+    ET.fromstring(updated)  # strict XML check before touching disk
+    if updated == orig:
+        return False
+    path.write_text(updated, encoding="utf-8")
+    return True
+
+
+def main() -> None:
+    stats = fetch_stats()
+    print("Fetched stats:", json.dumps(stats))
+    lines = build_lines(stats)
+    changed = False
+    for name in SVG_FILES:
+        p = Path(name)
+        if update_svg(p, lines):
+            print(f"Updated {name}")
+            changed = True
+        else:
+            print(f"No change in {name}")
+    if not changed:
+        print("SVGs already up to date.")
+
+
+if __name__ == "__main__":
+    main()
