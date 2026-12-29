@@ -2,11 +2,21 @@ name: Update Profile Stats
 
 on:
   schedule:
-    - cron: "17 0 * * *"
+    - cron: "17 */3 * * *"
+  push:
+    branches:
+      - main
+    paths-ignore:
+      - "dark_mode.svg"
+      - "light_mode.svg"
   workflow_dispatch:
 
 permissions:
   contents: write
+
+concurrency:
+  group: update-profile-stats
+  cancel-in-progress: false
 
 jobs:
   update:
