@@ -6,6 +6,7 @@ import html
 import json
 import os
 import re
+import time
 import urllib.error
 import urllib.request
 import xml.etree.ElementTree as ET
@@ -15,6 +16,7 @@ USERNAME = os.environ.get("GH_USERNAME", "bunyip-azshwh")
 TOKEN = os.environ.get("GITHUB_TOKEN", "")
 WIDTH_CHARS = 62
 SVG_FILES = ("dark_mode.svg", "light_mode.svg")
+TRANSIENT_HTTP_CODES = {500, 502, 503, 504}
 
 
 def api_get(url: str) -> tuple[object, dict[str, str]]:
@@ -25,13 +27,27 @@ def api_get(url: str) -> tuple[object, dict[str, str]]:
     if TOKEN:
         headers["Authorization"] = f"Bearer {TOKEN}"
     req = urllib.request.Request(url, headers=headers)
-    with urllib.request.urlopen(req, timeout=20) as resp:
-        data = json.loads(resp.read().decode("utf-8"))
-        hdrs = {k.lower(): v for k, v in resp.headers.items()}
-        return data, hdrs
+    for attempt in range(3):
+        try:
+            with urllib.request.urlopen(req, timeout=20) as resp:
+                data = json.loads(resp.read().decode("utf-8"))
+                hdrs = {k.lower(): v for k, v in resp.headers.items()}
+                return data, hdrs
+        except urllib.error.HTTPError as exc:
+            if exc.code in TRANSIENT_HTTP_CODES and attempt < 2:
+                time.sleep(attempt + 1)
+                continue
+            raise
+        except (urllib.error.URLError, TimeoutError):
+            if attempt < 2:
+                time.sleep(attempt + 1)
+                continue
+            raise
+    raise RuntimeError("GitHub API request exhausted retries")
 
 
-def count_repo_commits(full_name: str, author: str) -> int:
+def count_repo_commits(full_name: str, author: str, is_private: bool = False) -> int:
+    label = "<private-repo>" if is_private else full_name
     url = f"https://api.github.com/repos/{full_name}/commits?author={author}&per_page=1"
     try:
         data, hdrs = api_get(url)
@@ -39,9 +55,11 @@ def count_repo_commits(full_name: str, author: str) -> int:
         if exc.code in (404, 409):  # empty repo or inaccessible
             return 0
         if exc.code == 403:
-            print(f"Warning: skipped commits for {full_name} (HTTP 403)")
+            print(f"Warning: skipped commits for {label} (HTTP 403)")
             return 0
-        raise
+        raise RuntimeError(f"Failed fetching commits for {label} (HTTP {exc.code})") from None
+    except (urllib.error.URLError, TimeoutError):
+        raise RuntimeError(f"Failed fetching commits for {label} (network error)") from None
     link = hdrs.get("link", "")
     m = re.search(r'[?&]page=(\d+)>;\s*rel="last"', link)
     if m:
@@ -104,7 +122,6 @@ def fetch_stats() -> dict[str, object]:
     else:
         repos_list = fetch_owned_repos(use_private=False)
 
-    private_repos = sum(1 for repo in repos_list if repo.get("private"))
     total_repos = len(repos_list) if use_private else int(user["public_repos"])
 
     stars = 0
@@ -113,7 +130,11 @@ def fetch_stats() -> dict[str, object]:
         if repo.get("fork"):
             continue
         stars += int(repo.get("stargazers_count", 0))
-        commits += count_repo_commits(str(repo["full_name"]), USERNAME)
+        commits += count_repo_commits(
+            str(repo["full_name"]),
+            USERNAME,
+            is_private=bool(repo.get("private")),
+        )
 
     # Compute uptime in UTC+07:00 so it matches the Hanoi profile timezone
     tz_hn = dt.timezone(dt.timedelta(hours=7))
@@ -123,7 +144,6 @@ def fetch_stats() -> dict[str, object]:
     return {
         "mode": "private+public" if use_private else "public-only",
         "repos": total_repos,
-        "private_repos": private_repos,
         "stars": stars,
         "followers": followers,
         "following": following,
