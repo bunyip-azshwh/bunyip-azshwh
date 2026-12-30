@@ -46,25 +46,108 @@ def api_get(url: str) -> tuple[object, dict[str, str]]:
     raise RuntimeError("GitHub API request exhausted retries")
 
 
+def api_graphql(query: str, variables: dict[str, object]) -> dict[str, object]:
+    headers = {
+        "User-Agent": f"{USERNAME}-profile-stats",
+        "Accept": "application/vnd.github+json",
+        "Content-Type": "application/json",
+        "Authorization": f"Bearer {TOKEN}",
+    }
+    body = json.dumps({"query": query, "variables": variables}).encode("utf-8")
+    req = urllib.request.Request("https://api.github.com/graphql", data=body, headers=headers, method="POST")
+    for attempt in range(3):
+        try:
+            with urllib.request.urlopen(req, timeout=20) as resp:
+                payload = json.loads(resp.read().decode("utf-8"))
+            if not isinstance(payload, dict):
+                raise RuntimeError("Invalid GraphQL response")
+            if payload.get("errors"):
+                raise RuntimeError("GraphQL query returned errors")
+            data = payload.get("data")
+            if not isinstance(data, dict):
+                raise RuntimeError("GraphQL response missing data")
+            return data
+        except urllib.error.HTTPError as exc:
+            if exc.code in TRANSIENT_HTTP_CODES and attempt < 2:
+                time.sleep(attempt + 1)
+                continue
+            raise
+        except (urllib.error.URLError, TimeoutError):
+            if attempt < 2:
+                time.sleep(attempt + 1)
+                continue
+            raise
+    raise RuntimeError("GitHub GraphQL request exhausted retries")
+
+
+def fetch_graphql_commits(fallback_year: int) -> int | None:
+    if not TOKEN:
+        return None
+    years_query = (
+        "query($login: String!) {"
+        "  user(login: $login) {"
+        "    contributionsCollection { contributionYears }"
+        "  }"
+        "}"
+    )
+    year_query = (
+        "query($login: String!, $from: DateTime!, $to: DateTime!) {"
+        "  user(login: $login) {"
+        "    contributionsCollection(from: $from, to: $to) {"
+        "      totalCommitContributions"
+        "    }"
+        "  }"
+        "}"
+    )
+    try:
+        years_data = api_graphql(years_query, {"login": USERNAME})
+        user_node = years_data.get("user")
+        if not isinstance(user_node, dict):
+            return None
+        raw_years = user_node.get("contributionsCollection", {}).get("contributionYears", [])
+        years = [int(y) for y in raw_years] if isinstance(raw_years, list) and raw_years else [fallback_year]
+        total_commits = 0
+        for year in years:
+            data = api_graphql(
+                year_query,
+                {
+                    "login": USERNAME,
+                    "from": f"{year}-01-01T00:00:00Z",
+                    "to": f"{year}-12-31T23:59:59Z",
+                },
+            )
+            cc = data.get("user", {}).get("contributionsCollection", {})
+            total_commits += int(cc.get("totalCommitContributions", 0))
+        return total_commits
+    except (urllib.error.HTTPError, urllib.error.URLError, TimeoutError, RuntimeError):
+        print("Warning: GraphQL commit query unavailable; using REST commit count")
+        return None
+
+
 def count_repo_commits(full_name: str, author: str, is_private: bool = False) -> int:
     label = "<private-repo>" if is_private else full_name
-    url = f"https://api.github.com/repos/{full_name}/commits?author={author}&per_page=1"
-    try:
-        data, hdrs = api_get(url)
-    except urllib.error.HTTPError as exc:
-        if exc.code in (404, 409):  # empty repo or inaccessible
-            return 0
-        if exc.code == 403:
-            print(f"Warning: skipped commits for {label} (HTTP 403)")
-            return 0
-        raise RuntimeError(f"Failed fetching commits for {label} (HTTP {exc.code})") from None
-    except (urllib.error.URLError, TimeoutError):
-        raise RuntimeError(f"Failed fetching commits for {label} (network error)") from None
-    link = hdrs.get("link", "")
-    m = re.search(r'[?&]page=(\d+)>;\s*rel="last"', link)
-    if m:
-        return int(m.group(1))
-    return len(data) if isinstance(data, list) else 0
+    total = 0
+    page = 1
+    while page <= 100:
+        url = f"https://api.github.com/repos/{full_name}/commits?author={author}&per_page=100&page={page}"
+        try:
+            data, _ = api_get(url)
+        except urllib.error.HTTPError as exc:
+            if exc.code == 409:  # empty repo
+                return 0
+            if exc.code in (403, 404):
+                print(f"Warning: skipped commits for {label} (HTTP {exc.code})")
+                return 0
+            raise RuntimeError(f"Failed fetching commits for {label} (HTTP {exc.code})") from None
+        except (urllib.error.URLError, TimeoutError):
+            raise RuntimeError(f"Failed fetching commits for {label} (network error)") from None
+        if not isinstance(data, list) or not data:
+            break
+        total += len(data)
+        if len(data) < 100:
+            break
+        page += 1
+    return total
 
 
 def fetch_owned_repos(use_private: bool) -> list[dict[str, object]]:
@@ -125,12 +208,12 @@ def fetch_stats() -> dict[str, object]:
     total_repos = len(repos_list) if use_private else int(user["public_repos"])
 
     stars = 0
-    commits = 0
+    rest_commits = 0
     for repo in repos_list:
         if repo.get("fork"):
             continue
         stars += int(repo.get("stargazers_count", 0))
-        commits += count_repo_commits(
+        rest_commits += count_repo_commits(
             str(repo["full_name"]),
             USERNAME,
             is_private=bool(repo.get("private")),
@@ -141,8 +224,17 @@ def fetch_stats() -> dict[str, object]:
     today_hn = dt.datetime.now(tz_hn).date()
     days = max(1, (today_hn - created_date).days + 1)
 
+    gql_commits = fetch_graphql_commits(today_hn.year)
+    if gql_commits is not None:
+        commits = max(rest_commits, gql_commits)
+        commits_source = "graphql+rest"
+    else:
+        commits = rest_commits
+        commits_source = "rest"
+
     return {
         "mode": "private+public" if use_private else "public-only",
+        "commits_source": commits_source,
         "repos": total_repos,
         "stars": stars,
         "followers": followers,
